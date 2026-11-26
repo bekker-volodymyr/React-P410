@@ -1,4 +1,5 @@
 import { Link, NavLink } from "react-router";
+import ThemeSwitch from "./ThemeSwitch";
 
 export default function Header() {
   return (
@@ -9,6 +10,8 @@ export default function Header() {
       >
         Електронний щоденник студента
       </Link>
+
+      <ThemeSwitch />
 
       <nav className="flex items-center gap-4">
         <NavLink
