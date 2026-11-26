@@ -1,5 +1,6 @@
 import { Link, NavLink } from "react-router";
 import ThemeSwitch from "./ThemeSwitch";
+import ModulesLeft from "./ModulesLeft";
 
 export default function Header() {
   return (
@@ -10,6 +11,8 @@ export default function Header() {
       >
         Електронний щоденник студента
       </Link>
+
+      <ModulesLeft />
 
       <ThemeSwitch />
 

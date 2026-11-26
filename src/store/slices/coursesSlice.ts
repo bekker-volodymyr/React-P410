@@ -1,6 +1,11 @@
-import { createAsyncThunk } from "@reduxjs/toolkit";
+import {
+  createAsyncThunk,
+  createSlice,
+  type PayloadAction,
+} from "@reduxjs/toolkit";
 import type { CourseDetails } from "@/data/courses";
 import api from "@/api/client";
+import { act } from "react";
 
 interface CoursesState {
   items: CourseDetails[];
@@ -25,3 +30,76 @@ export const fetchCoursesThunk = createAsyncThunk(
     return response.data;
   },
 );
+
+export const toggleModuleThunk = createAsyncThunk(
+  "courses/toggleModule",
+  async ({
+    courseId,
+    moduleName,
+  }: {
+    courseId: string;
+    moduleName: string;
+  }) => {
+    await api.patch(`api/courses/${courseId}/toggle-module`, { moduleName });
+    return { courseId, moduleName };
+  },
+);
+
+const coursesSlice = createSlice({
+  name: "courses",
+  initialState,
+  reducers: {
+    selectCourse(state, action: PayloadAction<string | null>) {
+      state.selectedCourseId = action.payload;
+    },
+    setSearchQuery(state, action: PayloadAction<string>) {
+      state.searchQuery = action.payload;
+    },
+    toggleModuleOptimistic(
+      state,
+      action: PayloadAction<{ courseId: string; moduleName: string }>,
+    ) {
+      const course = state.items.find((c) => c.id === action.payload.courseId);
+      if (!course) return;
+
+      const mod = course.modules.find(
+        (m) => m.name === action.payload.moduleName,
+      );
+      if (mod) {
+        mod.isCompleted = !mod.isCompleted;
+        course.completedModules = course.modules.filter(
+          (m) => m.isCompleted,
+        ).length;
+      }
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchCoursesThunk.pending, (state) => {
+        state.status = "loading";
+      })
+      .addCase(fetchCoursesThunk.fulfilled, (state, action) => {
+        state.status = "succeeded";
+        state.items = action.payload;
+      })
+      .addCase(fetchCoursesThunk.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.error.message || "Error loading courses";
+      })
+      .addCase(toggleModuleThunk.rejected, (state, action) => {
+        const { courseId, moduleName } = action.meta.arg;
+        const course = state.items.find((c) => c.id === courseId);
+        const mod = course?.modules.find((m) => m.name === moduleName);
+        if (course && mod) {
+          mod.isCompleted = !mod.isCompleted;
+          course.completedModules = course.modules.filter(
+            (m) => m.isCompleted,
+          ).length;
+        }
+      });
+  },
+});
+
+export const { selectCourse, setSearchQuery, toggleModuleOptimistic } =
+  coursesSlice.actions;
+export default coursesSlice.reducer;

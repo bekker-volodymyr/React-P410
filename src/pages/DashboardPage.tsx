@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { type CourseDetails } from "@/data/courses";
@@ -9,20 +9,14 @@ import EditProfileFrom from "@/components/EditProfileForm";
 import CourseCard from "@/components/CourseCard";
 import Section from "@/components/Section";
 import FocusTimer from "@/components/FocusTimer";
-
-const fetchCourses = async (): Promise<CourseDetails[]> => {
-  const response = await api.get("/api/courses/");
-
-  if (!response.status) {
-    throw new Error("Failed to fetch courses");
-  }
-
-  return response.data;
-};
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import {
+  fetchCoursesThunk,
+  selectCourse,
+  setSearchQuery,
+} from "@/store/slices/coursesSlice";
 
 export default function DashboardPage() {
-  const [searchQuery, setSearchQuery] = useState("");
-
   const [userProfile, setUserProfile] = useState({
     name: "Володимир Юркевіч",
     group: "P-410",
@@ -33,36 +27,36 @@ export default function DashboardPage() {
     setUserProfile({ ...userProfile, isOnline: !userProfile.isOnline });
   };
 
-  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const dispatch = useAppDispatch();
+  const { items, selectedCourseId, searchQuery, status, error } =
+    useAppSelector((state) => state.courses);
 
-  const { data, isPending, error, isError } = useQuery({
-    queryKey: ["courses"],
-    queryFn: fetchCourses,
-  });
+  useEffect(() => {
+    if (status === "idle") {
+      dispatch(fetchCoursesThunk());
+    }
+  }, [status, dispatch]);
 
-  const filteredCourses = data
-    ? data.filter((course) =>
-        course.title.toLowerCase().includes(searchQuery.toLowerCase()),
-      )
-    : [];
-
-  const courseContent = isPending ? (
-    <div className="text-gray-500">Завантажуємо курси...</div>
-  ) : isError ? (
-    <div className="text-rose-400">
-      Помилка при завантажені курсів: {error.message}
-    </div>
-  ) : filteredCourses.length != 0 ? (
-    filteredCourses.map((course) => (
-      <CourseCard
-        key={course.id}
-        title={course.title}
-        onSelect={() => setSelectedCourseId(course.id)}
-      />
-    ))
-  ) : (
-    <p className="text-gray-500">Курсів не знайдено.</p>
+  const filteredCourses = items.filter((c) =>
+    c.title.toLowerCase().includes(searchQuery.toLowerCase()),
   );
+
+  const coursesContent =
+    status === "loading" ? (
+      <div>Завантаження курсів...</div>
+    ) : status === "failed" ? (
+      <div>Помилка завантаження курсів: {error}</div>
+    ) : filteredCourses.length > 0 ? (
+      filteredCourses.map((course) => (
+        <CourseCard
+          key={course.id}
+          {...course}
+          onSelect={() => dispatch(selectCourse(course.id))}
+        />
+      ))
+    ) : (
+      <div>Курси не знайдено.</div>
+    );
 
   return (
     <div>
@@ -99,10 +93,10 @@ export default function DashboardPage() {
               type="text"
               placeholder="Пошук курсу..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => dispatch(setSearchQuery(e.target.value))}
             />
 
-            <div className="flex flex-wrap">{courseContent}</div>
+            <div className="flex flex-wrap">{coursesContent}</div>
           </Section>
 
           <Section title="Мої завдання">
