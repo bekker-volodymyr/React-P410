@@ -3,8 +3,8 @@ import {
   createSlice,
   type PayloadAction,
 } from "@reduxjs/toolkit";
-import type { CourseDetails } from "@/data/courses";
-import api from "@/api/client";
+import type { CourseDetails } from "@/shared/api/mocks/courses";
+import api from "@/shared/api/client";
 import { act } from "react";
 
 interface CoursesState {

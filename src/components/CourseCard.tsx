@@ -1,4 +1,4 @@
-import { type Module } from "@/data/courses";
+import { type Module } from "@/shared/api/mocks/courses";
 
 interface CourseCardProps {
   title: string;

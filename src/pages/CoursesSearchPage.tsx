@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Search, Loader2, BookOpen } from "lucide-react";
-import api from "@/api/client";
+import api from "@/shared/api/client";
 
 interface SearchCourseResult {
   id: string;

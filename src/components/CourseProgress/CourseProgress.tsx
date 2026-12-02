@@ -1,8 +1,8 @@
 import { useOptimistic, useState, useTransition } from "react";
 import { CheckCircle, CheckCircle2 } from "lucide-react";
 
-import type { CourseDetails, Module } from "../../data/courses";
-import api from "../../api/client";
+import type { CourseDetails, Module } from "../../shared/api/mocks/courses";
+import api from "../../shared/api/client";
 import {
   useMutation,
   useQueryClient,

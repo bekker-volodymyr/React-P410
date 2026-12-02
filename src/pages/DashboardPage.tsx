@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import { type CourseDetails } from "@/data/courses";
-import api from "@/api/client";
+import { type CourseDetails } from "@/shared/api/mocks/courses";
+import api from "@/shared/api/client";
 
 import CourseProgressWrapper from "@/components/CourseProgress/CourseProgressWrapper";
 import EditProfileFrom from "@/components/EditProfileForm";
 import CourseCard from "@/components/CourseCard";
-import Section from "@/components/Section";
+import Section from "@/shared/ui/Section";
 import FocusTimer from "@/components/FocusTimer";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {

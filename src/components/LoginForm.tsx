@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import api from "../api/client";
+import api from "../shared/api/client";
 
 const loginSchema = z.object({
   email: z.email("Невірний формат пошти").min(1, "E-mail обов'язковий"),
